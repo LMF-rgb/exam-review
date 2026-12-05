@@ -1,6 +1,10 @@
-/* 期末复习 · Service Worker：network-first，离线回退缓存 */
-const CACHE = "exam-review-v1";
-const ASSETS = ["./", "./index.html", "./css/app.css", "./js/app.js", "./data.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png"];
+/* 期末复习 · Service Worker：network-first，离线回退缓存；/api/ 一律直连不缓存 */
+const CACHE = "exam-review-v2";
+const ASSETS = [
+  "./", "./index.html", "./login.html", "./admin.html",
+  "./css/app.css", "./js/auth.js", "./js/app.js",
+  "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png",
+];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -15,12 +19,18 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== location.origin) return;
+  // 后端接口与鉴权页永不经过缓存，避免串号 / 读到旧会话
+  if (url.pathname.startsWith("/api/")) return;
+
   e.respondWith(
     fetch(req)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        if (res.ok && !url.pathname.startsWith("/login") && !url.pathname.startsWith("/admin")) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        }
         return res;
       })
       .catch(() => caches.match(req).then((m) => m || caches.match("./index.html")))

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 600" width="820" height="600">
+  <style>
+    .t { font-family: "Microsoft YaHei","PingFang SC",sans-serif; }
+    .box { fill:#fff; stroke:#c9d4e8; stroke-width:2; }
+    .lbl { font-size:22px; fill:#1e2a44; font-weight:600; }
+    .sub { font-size:15px; fill:#5b6472; }
+    .core { fill:#1a6cff; }
+  </style>
+  <rect width="820" height="600" fill="#f7f9fd" class="t"/>
+  <text x="410" y="40" text-anchor="middle" font-size="26" font-weight="700" fill="#1c1f26" class="t">全面康复的五大模块</text>
+
+  <!-- 核心：医学康复 -->
+  <ellipse cx="410" cy="300" rx="120" ry="78" class="core"/>
+  <text x="410" y="292" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" class="t">医学康复</text>
+  <text x="410" y="322" text-anchor="middle" font-size="15" fill="#dce8ff" class="t">核心 · 基础 · 前提</text>
+
+  <!-- 四角模块 -->
+  <g>
+    <rect x="60" y="120" width="210" height="100" rx="14" class="box"/>
+    <text x="165" y="160" text-anchor="middle" class="lbl t">教育康复</text>
+    <text x="165" y="188" text-anchor="middle" class="sub t">特殊教育 · 回归课堂</text>
+
+    <rect x="550" y="120" width="210" height="100" rx="14" class="box"/>
+    <text x="655" y="160" text-anchor="middle" class="lbl t">职业康复</text>
+    <text x="655" y="188" text-anchor="middle" class="sub t">评估 · 训练 · 就业</text>
+
+    <rect x="60" y="400" width="210" height="100" rx="14" class="box"/>
+    <text x="165" y="440" text-anchor="middle" class="lbl t">社会康复</text>
+    <text x="165" y="468" text-anchor="middle" class="sub t">参与社会 · 权益保障</text>
+
+    <rect x="550" y="400" width="210" height="100" rx="14" class="box"/>
+    <text x="655" y="440" text-anchor="middle" class="lbl t">工程康复</text>
+    <text x="655" y="468" text-anchor="middle" class="sub t">假肢 · 矫形器 · 环境改造</text>
+  </g>
+
+  <!-- 连线 -->
+  <g stroke="#9fb3d6" stroke-width="2.5" fill="none">
+    <line x1="270" y1="190" x2="330" y2="255"/>
+    <line x1="550" y1="190" x2="490" y2="255"/>
+    <line x1="270" y1="430" x2="330" y2="350"/>
+    <line x1="550" y1="430" x2="490" y2="350"/>
+  </g>
+
+  <text x="410" y="560" text-anchor="middle" font-size="16" fill="#5b6472" class="t">全面康复 = 医疗 + 教育 + 职业 + 社会 + 工程 五位一体</text>
+</svg>

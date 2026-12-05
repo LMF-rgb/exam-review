@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 620" width="860" height="620">
+  <style>
+    .t { font-family: "Microsoft YaHei","PingFang SC",sans-serif; }
+    .node { fill:#fff; stroke:#1a6cff; stroke-width:2.5; }
+    .nt { font-size:21px; font-weight:700; fill:#12305f; }
+    .ns { font-size:14px; fill:#5b6472; }
+    .arrow { stroke:#8fa6c8; stroke-width:3; fill:none; marker-end:url(#ah); }
+  </style>
+  <defs>
+    <marker id="ah" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8fa6c8"/>
+    </marker>
+  </defs>
+  <rect width="860" height="620" fill="#f7f9fd" class="t"/>
+  <text x="430" y="38" text-anchor="middle" font-size="25" font-weight="700" fill="#1c1f26" class="t">ICF 国际功能、残疾和健康分类（2001）</text>
+
+  <!-- 三个功能维度 -->
+  <rect x="70" y="205" width="200" height="110" rx="14" class="node"/>
+  <text x="170" y="248" text-anchor="middle" class="nt t">身体功能与结构</text>
+  <text x="170" y="278" text-anchor="middle" class="ns t">（损伤）</text>
+
+  <rect x="330" y="205" width="200" height="110" rx="14" class="node"/>
+  <text x="430" y="248" text-anchor="middle" class="nt t">活动</text>
+  <text x="430" y="278" text-anchor="middle" class="ns t">（活动受限）</text>
+
+  <rect x="590" y="205" width="200" height="110" rx="14" class="node"/>
+  <text x="690" y="248" text-anchor="middle" class="nt t">参与</text>
+  <text x="690" y="278" text-anchor="middle" class="ns t">（参与局限）</text>
+
+  <g class="arrow">
+    <line x1="270" y1="245" x2="328" y2="245"/>
+    <line x1="330" y1="275" x2="272" y2="275"/>
+    <line x1="530" y1="245" x2="588" y2="245"/>
+    <line x1="590" y1="275" x2="532" y2="275"/>
+  </g>
+
+  <!-- 两个背景因素 -->
+  <rect x="200" y="410" width="200" height="100" rx="14" fill="#eef4ff" stroke="#7ea6ef" stroke-width="2.5"/>
+  <text x="300" y="450" text-anchor="middle" class="nt t">环境因素</text>
+  <text x="300" y="478" text-anchor="middle" class="ns t">设施 · 社会支持 · 政策</text>
+
+  <rect x="460" y="410" width="200" height="100" rx="14" fill="#eef4ff" stroke="#7ea6ef" stroke-width="2.5"/>
+  <text x="560" y="450" text-anchor="middle" class="nt t">个人因素</text>
+  <text x="560" y="478" text-anchor="middle" class="ns t">年龄 · 性别 · 心理特质</text>
+
+  <!-- 健康状态 -->
+  <rect x="330" y="70" width="200" height="80" rx="14" fill="#1a6cff"/>
+  <text x="430" y="106" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" class="t">健康状态</text>
+  <text x="430" y="132" text-anchor="middle" font-size="13" fill="#dce8ff" class="t">疾病 / 障碍 / 功能状态</text>
+
+  <g class="arrow">
+    <line x1="430" y1="150" x2="430" y2="203"/>
+    <line x1="330" y1="400" x2="330" y2="330"/>
+    <line x1="530" y1="400" x2="530" y2="330"/>
+  </g>
+
+  <text x="430" y="575" text-anchor="middle" font-size="15" fill="#5b6472" class="t">比 ICIDH 多出「环境因素」「个人因素」两个维度 · 从「疾病结局」转向「功能」视角</text>
+</svg>

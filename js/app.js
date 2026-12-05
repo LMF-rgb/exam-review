@@ -7,19 +7,35 @@
   const $ = (s, r) => (r || document).querySelector(s);
 
   // ---------------- 存储 ----------------
+  function norm(d) {
+    return { cards: d.cards || {}, wrong: d.wrong || [], stats: d.stats || {}, lastSid: d.lastSid || "jpx" };
+  }
   function load() {
+    // 登录状态下只认服务端进度，避免同一台设备上串到别人的 localStorage
+    if (window.__USER__) {
+      return norm(window.__PROGRESS__ && typeof window.__PROGRESS__ === "object" ? window.__PROGRESS__ : {});
+    }
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) {
-        const d = JSON.parse(raw);
-        return { cards: d.cards || {}, wrong: d.wrong || [], stats: d.stats || {}, lastSid: d.lastSid || "jpx" };
-      }
+      if (raw) return norm(JSON.parse(raw));
     } catch (e) {}
     return { cards: {}, wrong: [], stats: {}, lastSid: "jpx" };
   }
   const DB = load();
+
+  let syncTimer = null;
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {}
+    if (!window.__USER__) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
+      fetch("/api/progress", {
+        method: "PUT",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ payload: DB }),
+      }).catch(() => {});
+    }, 800);
   }
 
   // ---------------- 工具 ----------------
@@ -249,7 +265,22 @@
       right: wrongN ? `<span class="header-chip">错题 ${wrongN}</span>` : "",
     });
 
-    let html = `
+    const u = window.__USER__;
+    const adminLink = u && u.role === "admin"
+      ? `<a class="ub-link" href="admin.html">管理后台</a>` : "";
+    const userBar = u ? `
+      <div class="user-bar">
+        <div class="ub-left">
+          <span class="ub-avatar">${esc((u.nickname || "同").slice(0, 1))}</span>
+          <span class="ub-name">${esc(u.nickname || "同学")}</span>
+        </div>
+        <div class="ub-right">
+          ${adminLink}
+          <button class="ub-link as-btn" data-action="logout">退出</button>
+        </div>
+      </div>` : "";
+
+    let html = userBar + `
       <div class="countdown">
         <div class="cd-label">距离思政实践作业截止</div>
         <div class="cd-num">${d20}<span>天</span></div>
@@ -332,6 +363,10 @@
       else if (a === "go-quiz") { S.sid = t.dataset.sid; DB.lastSid = S.sid; save(); S.quiz.sid = S.sid; S.quiz.gi = 0; S.quiz.finished = false; buildQuizList(); go("quiz"); }
       else if (a === "open-subj") { S.noteSid = t.dataset.sid; S.page = "note"; render(); }
       else if (a === "home-start") { S.sid = DATA.subjects[0].id; DB.lastSid = S.sid; save(); buildReciteList(); go("recite"); }
+      else if (a === "logout") {
+        fetch("/api/logout", { method: "POST", credentials: "same-origin" })
+          .finally(() => location.replace("/login.html"));
+      }
     };
   }
 
@@ -545,6 +580,30 @@
     $("#page-quiz").onclick = onQuizClick;
   }
 
+  // ---------- 卡片增强：图 / 考点 / 解析 ----------
+  function figHtml(it) {
+    if (!it || !it.img) return "";
+    return `<a class="q-figure" href="${esc(it.img)}" target="_blank" rel="noopener">
+      <img src="${esc(it.img)}" alt="题目示意图" loading="lazy">
+      <span class="q-figure-tip">点击看大图</span>
+    </a>`;
+  }
+  function figDrawHtml(it) {
+    if (!it || !it.img) return "";
+    return `<div class="draw-figure"><img src="${esc(it.img)}" alt="示意图" loading="lazy"></div>`;
+  }
+  function kpointHtml(it) {
+    return it && it.tag ? `<span class="q-kpoint">${esc(it.tag)}</span>` : "";
+  }
+  function explainHtml(it) {
+    if (!it || (!it.a && !it.src)) return "";
+    return `<div class="explain">
+      <div class="explain-label">解析</div>
+      ${it.a ? `<div class="explain-main">${fmt(it.a)}</div>` : ""}
+      ${it.src ? `<div class="explain-src">出处：${esc(it.src)}</div>` : ""}
+    </div>`;
+  }
+
   function choiceHtml(g) {
     const list = S.quiz.list;
     if (S.quiz.idx >= list.length) { S.quiz.finished = true; return resultHtml(); }
@@ -591,12 +650,14 @@
     return `
       <div class="q-head">
         <span class="q-count"><b>${S.quiz.idx + 1}</b> / ${list.length}</span>
-        <span class="q-type-tag">${g.type === "multi" ? "多选" : "单选"}</span>
+        <span class="q-meta">${kpointHtml(it)}<span class="q-type-tag">${g.type === "multi" ? "多选" : "单选"}</span></span>
       </div>
       <div class="q-card">
         <div class="q-stem"><span class="qnum">${it.n}.</span>${fmt(it.q)}</div>
+        ${figHtml(it)}
         <div class="opts">${opts}</div>
         ${verdict}
+        ${answered ? explainHtml(it) : ""}
         ${multiSubmit}
         ${nextBtn}
       </div>
@@ -632,12 +693,14 @@
     return `
       <div class="q-head">
         <span class="q-count"><b>${S.quiz.idx + 1}</b> / ${list.length}</span>
-        <span class="q-type-tag">判断</span>
+        <span class="q-meta">${kpointHtml(it)}<span class="q-type-tag">判断</span></span>
       </div>
       <div class="q-card">
         <div class="q-stem"><span class="qnum">${it.n}.</span>${fmt(it.q)}</div>
+        ${figHtml(it)}
         <div class="opts">${btn("T", "正确")}${btn("F", "错误")}</div>
         ${verdict}
+        ${answered ? explainHtml(it) : ""}
         ${nextBtn}
       </div>
       ${sessionFoot()}`;
@@ -658,10 +721,11 @@
     return `
       <div class="q-head">
         <span class="q-count"><b>${S.quiz.idx + 1}</b> / ${list.length}</span>
-        <span class="q-type-tag">${{ fill: "填空", essay: "简答", case: "案例" }[g.type]}</span>
+        <span class="q-meta">${kpointHtml(it)}<span class="q-type-tag">${{ fill: "填空", essay: "简答", case: "案例" }[g.type]}</span></span>
       </div>
       <div class="q-card">
         <div class="q-stem"><span class="qnum">${it.n}.</span>${fmt(it.q)}</div>
+        ${figHtml(it)}
         <div class="answer-box ${shown ? "show" : ""}">
           <div class="ab-label">参考答案</div>
           <div>${fmt(it.a)}</div>
@@ -687,6 +751,7 @@
       </div>
       <div class="draw-card" data-action="qz-draw-flip">
         <div class="draw-code">${esc(it.n)} · ${esc(it.group)}</div>
+        ${figDrawHtml(it)}
         <div class="draw-front">${fmt(it.q.replace(/^[ABC]\d+\s*/, ""))}</div>
         ${S.quiz.drawFlipped ? `<div class="draw-back">${fmtHtmlTrusted(it.a)}</div>` : `<div class="draw-hint">先自己摸 / 说一遍，点卡片看要点</div>`}
       </div>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 310" role="img" aria-label="心电图 QRS 波群代表心室去极化示意图">
+  <rect width="600" height="310" fill="#ffffff"/>
+
+  <!-- 网格 -->
+  <g stroke="#eef2f9" stroke-width="1">
+    <path d="M0 60 H600 M0 120 H600 M0 180 H600 M0 240 H600"/>
+    <path d="M60 0 V300 M120 0 V300 M180 0 V300 M240 0 V300 M300 0 V300 M360 0 V300 M420 0 V300 M480 0 V300 M540 0 V300"/>
+  </g>
+
+  <!-- QRS 高亮区 -->
+  <rect x="166" y="48" width="62" height="192" rx="9" fill="#fdecec" stroke="#f3b8b8" stroke-width="1.6"/>
+  <text x="197" y="34" font-size="17" font-weight="700" fill="#b42323" text-anchor="middle">QRS</text>
+
+  <!-- 基线 -->
+  <line x1="20" y1="180" x2="580" y2="180" stroke="#cfd8e8" stroke-width="1.4"/>
+
+  <!-- 波形 -->
+  <path d="M20 180
+           L72 180
+           C88 180, 92 156, 110 156
+           C128 156, 132 180, 148 180
+           L170 180
+           L176 196
+           L190 52
+           L206 238
+           L220 180
+           L268 180
+           C290 180, 296 146, 332 146
+           C368 146, 374 180, 398 180
+           L580 180"
+        fill="none" stroke="#1a6cff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+
+  <!-- 标注 -->
+  <g font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif">
+    <text x="110" y="136" font-size="17" font-weight="700" fill="#0d4fd6" text-anchor="middle">P</text>
+    <text x="332" y="126" font-size="17" font-weight="700" fill="#0d4fd6" text-anchor="middle">T</text>
+
+    <text x="197" y="80" font-size="16" fill="#b42323" text-anchor="middle">R</text>
+    <text x="168" y="216" font-size="15" fill="#b42323" text-anchor="middle">Q</text>
+    <text x="228" y="216" font-size="15" fill="#b42323" text-anchor="middle">S</text>
+  </g>
+
+  <!-- 说明卡 -->
+  <g font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif">
+    <rect x="30" y="248" width="172" height="46" rx="11" fill="#f5f8ff" stroke="#dbe6fb" stroke-width="1.5"/>
+    <text x="116" y="266" font-size="15" font-weight="700" fill="#0d4fd6" text-anchor="middle">P 波</text>
+    <text x="116" y="285" font-size="14" fill="#5b6472" text-anchor="middle">心房去极化</text>
+
+    <rect x="214" y="248" width="172" height="46" rx="11" fill="#fdecec" stroke="#f3b8b8" stroke-width="1.5"/>
+    <text x="300" y="266" font-size="15" font-weight="700" fill="#b42323" text-anchor="middle">QRS 波群</text>
+    <text x="300" y="285" font-size="14" fill="#b42323" text-anchor="middle">心室去极化</text>
+
+    <rect x="398" y="248" width="172" height="46" rx="11" fill="#f5f8ff" stroke="#dbe6fb" stroke-width="1.5"/>
+    <text x="484" y="266" font-size="15" font-weight="700" fill="#0d4fd6" text-anchor="middle">T 波</text>
+    <text x="484" y="285" font-size="14" fill="#5b6472" text-anchor="middle">心室复极化</text>
+  </g>
+</svg>
