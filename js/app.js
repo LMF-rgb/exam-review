@@ -340,6 +340,7 @@
             <span>题库 ${totalQuiz(s.id)}</span>
             <span>正确率 ${acc}</span>
             <div class="subj-actions">
+              ${(DATA.lessons || {})[s.id] ? `<button class="btn btn-ghost" data-action="go-lesson" data-sid="${s.id}">讲</button>` : ""}
               <button class="btn btn-ghost" data-action="go-recite" data-sid="${s.id}">背</button>
               <button class="btn btn-line" data-action="go-quiz" data-sid="${s.id}">练</button>
             </div>
@@ -361,7 +362,8 @@
       const a = t.dataset.action;
       if (a === "go-recite") { S.sid = t.dataset.sid; DB.lastSid = S.sid; save(); buildReciteList(); go("recite"); }
       else if (a === "go-quiz") { S.sid = t.dataset.sid; DB.lastSid = S.sid; save(); S.quiz.sid = S.sid; S.quiz.gi = 0; S.quiz.finished = false; buildQuizList(); go("quiz"); }
-      else if (a === "open-subj") { S.noteSid = t.dataset.sid; S.page = "note"; render(); }
+      else if (a === "go-lesson") { S.noteSid = t.dataset.sid; S.noteMode = "lesson"; S.page = "note"; render(); }
+      else if (a === "open-subj") { S.noteSid = t.dataset.sid; S.noteMode = ""; S.page = "note"; render(); }
       else if (a === "home-start") { S.sid = DATA.subjects[0].id; DB.lastSid = S.sid; save(); buildReciteList(); go("recite"); }
       else if (a === "logout") {
         fetch("/api/logout", { method: "POST", credentials: "same-origin" })
@@ -945,8 +947,11 @@
   function renderNote() {
     const sid = S.noteSid || S.sid;
     const s = subject(sid) || DATA.subjects[0];
+    const lessonMd = (DATA.lessons || {})[sid] || "";
+    const mode = S.noteMode === "outline" ? "outline" : (lessonMd ? "lesson" : "outline");
+    const isLesson = mode === "lesson";
     setHeader({
-      title: s.short + " · 提纲",
+      title: s.short + (isLesson ? " · 讲课" : " · 提纲"),
       sub: s.name,
       badge: s.short.slice(0, 1),
       color: s.color,
@@ -954,11 +959,24 @@
       extra: `<div class="js-back" style="display:none"></div>`,
     });
     $("#headerRight").innerHTML = `<button class="back-btn" data-action="note-back">←</button>`;
+    const md = isLesson ? lessonMd : (DATA.notes[sid] || "");
+    const tabs = lessonMd
+      ? `<div class="lesson-tabs">
+           <button class="lesson-tab ${isLesson ? "active" : ""}" data-action="note-mode" data-mode="lesson">讲课</button>
+           <button class="lesson-tab ${!isLesson ? "active" : ""}" data-action="note-mode" data-mode="outline">提纲</button>
+         </div>`
+      : "";
+    $("#page-note").innerHTML = tabs + `<div class="note-body">${mdToHtml(md)}</div>`;
+    $("#page-note").onclick = (e) => {
+      const t = e.target.closest("[data-action='note-mode']");
+      if (!t) return;
+      S.noteMode = t.dataset.mode;
+      renderNote();
+      $("#appMain").scrollTop = 0;
+    };
     $("#headerRight").onclick = (e) => {
       if (e.target.closest("[data-action='note-back']")) { S.page = "home"; render(); }
     };
-    const md = DATA.notes[sid] || "";
-    $("#page-note").innerHTML = `<div class="note-body">${mdToHtml(md)}</div>`;
   }
 
   // ---------------- 初始化 ----------------

@@ -115,8 +115,8 @@ body {
 .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; } .mt16 { margin-top: 16px; }
 
 /* ---------------- Chips ---------------- */
-.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
-.chips::-webkit-scrollbar { display: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 2px 6px; }
+.chips .chip { white-space: nowrap; }
 .chip {
   flex-shrink: 0;
   border: 1px solid var(--line);
@@ -344,6 +344,11 @@ body {
 .note-body th { background: #f4f7fd; font-weight: 700; white-space: nowrap; }
 .note-body b { color: var(--primary-dark); }
 .note-body hr { border: 0; border-top: 1px dashed var(--line); margin: 16px 0; }
+
+/* 讲课 / 提纲 切换 */
+.lesson-tabs { display: flex; gap: 8px; margin: 0 0 12px; }
+.lesson-tab { flex: 1; padding: 9px 0; border: 1px solid var(--line); background: #fff; border-radius: 10px; font-size: 14px; color: var(--ink-2); font-weight: 600; }
+.lesson-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(26,108,255,.25); }
 
 /* ---------------- Bottom nav ---------------- */
 .bottom-nav {
