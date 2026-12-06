@@ -11,9 +11,9 @@ SUBJECTS = [
          recite="背诵_解剖.md", quiz="题库_解剖.md",
          tip="简答不划重点，表格直接背"),
     dict(id="ggjr", name="骨骼肌肉功能解剖", short="骨骼肌肉", color="#ef8a3c",
-         exam="抽题实操 · 摸骨 / 说起止点", note="02_骨骼肌肉功能解剖.md",
+         exam="抽题实操 + 机考客观题", note="02_骨骼肌肉功能解剖.md",
          recite="背诵_骨骼肌肉.md", quiz="题库_骨骼肌肉.md",
-         tip="随机指一个部位，不看答案先说"),
+         tip="实操先摸先说；客观题按 16 个模块刷"),
     dict(id="slx", name="生理学", short="生理", color="#8f6ee0",
          exam="期末 70% · 59 分不提分", note="03_生理学.md",
          recite="背诵_生理.md", quiz="题库_生理.md",
@@ -402,7 +402,7 @@ MEDIA = {
             src="康复医学导论 · 康复服务模式与团队",
         ),
         "康复三期评定中,入院时进行的是": dict(
-            img="img/fig-kf-assessment.jpg", tag="康复评定的分期",
+            img="img/fig-kf-assessment.svg", tag="康复评定的分期",
             a="康复评定按时间分三期：初期评定在入院初期完成，目的是摸清功能状况、障碍程度和康复潜力，定目标与计划；中期评定在治疗中期进行、可多次，看效果并调整；末期评定在治疗结束前进行，评价效果、给回归家庭社会的建议。",
             src="康复医学导论 · 康复诊疗流程",
         ),
@@ -422,7 +422,7 @@ MEDIA = {
             src="康复医学导论 · 残疾的预防",
         ),
         "简述康复病历与普通病历的区别、三期评定的时点。": dict(
-            img="img/fig-kf-assessment.jpg", tag="康复评定的分期",
+            img="img/fig-kf-assessment.svg", tag="康复评定的分期",
             a="康复病历以功能障碍为中心（记录功能状况、活动能力、参与限制、康复目标与计划），普通病历以疾病诊断和治疗为中心。三期评定：初期评定在入院初期、中期评定在治疗中期（可多次）、末期评定在治疗结束前进行。",
             src="康复医学导论 · 康复诊疗流程",
         ),
@@ -437,6 +437,34 @@ def apply_media(data):
                 ov = m.get(it.get("q"))
                 if ov:
                     it.update(ov)
+
+
+# 解剖题现在来自学习通 5 套练习，题干与旧卡片不同：按关键词复用图库
+JPX_KEY = [
+    ("胸骨角", "胸骨角平对第几肋"),
+    ("喉腔最狭窄", "喉的最狭窄处在"),
+    ("右主支气管特点", "异物最容易进入"),
+    ("阑尾", "阑尾的体表投影在"),
+    ("最大的消化腺", "人体最大的消化腺是"),
+    ("膀胱三角", "膀胱三角的特点是"),
+    ("维持子宫前倾", "维持子宫前倾的韧带是"),
+    ("肾窦", "肾门内的腔隙称为"),
+    ("肋膈隐窝", "胸膜腔的最低点是"),
+    ("生理弯曲", "脊柱生理弯曲中,凸向前的是"),
+]
+
+
+def apply_jpx_key(data):
+    for kw, mk in JPX_KEY:
+        cnt = 0
+        for g in data["quiz"].get("jpx", []):
+            for it in g.get("items", []):
+                if cnt >= 2 or it.get("img"):
+                    continue
+                if kw in (it.get("q") or ""):
+                    it.update({k: v for k, v in MEDIA["jpx"][mk].items()
+                               if k in ("img", "tag", "a", "src")})
+                    cnt += 1
 
 
 def read(name):
@@ -515,7 +543,7 @@ def split_sections(md, level=2):
 
 
 # ---------- 题目区 ----------
-def parse_choice_items(lines):
+def parse_choice_items(lines, letters="ABCD"):
     text = "\n".join(lines)
     blocks = re.split(r"(?m)^(?=\d+\.\s)", text)
     items = []
@@ -534,7 +562,7 @@ def parse_choice_items(lines):
         q = body[: am.start()].strip()
         rest = body[am.start():]
         rest = " ".join(x.strip() for x in rest.splitlines())
-        splits = list(re.finditer(r"(?<![A-Za-z])([A-D])[.、]\s*", rest))
+        splits = list(re.finditer(r"(?<![A-Za-z])([%s])[.、]\s*" % letters, rest))
         opts = {}
         for i, sm in enumerate(splits):
             end = splits[i + 1].start() if i + 1 < len(splits) else len(rest)
@@ -554,7 +582,7 @@ def parse_numbered_lines(lines):
 
 def type_of(title):
     t = title
-    if "多选" in t:
+    if "多选" in t or "多项选择" in t or "多选题" in t:
         return "multi"
     if "判断" in t:
         return "judge"
@@ -600,7 +628,7 @@ def parse_quiz(md, sid):
             ans = parse_answer_block(a_parts[idx][1])
         g = dict(title=clean_title(title), type=typ)
         if typ in ("single", "multi"):
-            items = parse_choice_items(lines)
+            items = parse_choice_items(lines, "ABCDEF" if sid == "ggjr_obj" else "ABCD")
             if ans:
                 for it in items:
                     n = it["n"]
@@ -697,7 +725,19 @@ def main():
         except Exception as e:
             print(f"[ERR] {sid}: {e}")
             data["quiz"][sid] = []
+        if sid == "ggjr":
+            extra = SRC / "题库_骨骼肌肉_客观.md"
+            if extra.exists():
+                data["quiz"][sid] += parse_quiz(extra.read_text(encoding="utf-8"), "ggjr_obj")
+        if sid == "jpx":
+            prac = pathlib.Path(__file__).parent / "jpx_practice.json"
+            if prac.exists():
+                extra = [g for g in data["quiz"]["jpx"]
+                         if g["type"] in ("essay", "case")]
+                data["quiz"]["jpx"] = json.loads(
+                    prac.read_text(encoding="utf-8")) + extra
     apply_media(data)
+    apply_jpx_key(data)
     OUT.write_text("window.DATA=" + json.dumps(data, ensure_ascii=False)
                    + ";\n", encoding="utf-8")
     # 后端使用的受保护资料副本（不对外静态提供）

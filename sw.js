@@ -1,8 +1,8 @@
 /* 期末复习 · Service Worker：network-first，离线回退缓存；/api/ 一律直连不缓存 */
-const CACHE = "exam-review-v2";
+const CACHE = "exam-review-v4";
 const ASSETS = [
-  "./", "./index.html", "./login.html", "./admin.html",
-  "./css/app.css", "./js/auth.js", "./js/app.js",
+  "./", "./index.html",
+  "./css/app.css", "./js/app.js",
   "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png",
 ];
 

@@ -1,2 +1,6 @@
 *.log
 __pycache__/
+
+# 授权版运行时数据与受保护资料（绝不能提交：数据库含会话/哈希，私密资料不能进公开仓库）
+server/data/
+server/private/
